@@ -1,0 +1,119 @@
+# Configuration file for Smart Product Pricing Challenge
+
+# Data paths
+data:
+  train_csv: "data/train.csv"
+  test_csv: "data/test.csv"
+  image_dir: "data/images"
+  train_preprocessed: "data/train_preprocessed.csv"
+  val_preprocessed: "data/val_preprocessed.csv"
+  train_features: "data/train_features.npy"
+  val_features: "data/val_features.npy"
+  test_features: "data/test_features.npy"
+
+# Model paths
+models:
+  output_dir: "models"
+  best_model: "models/best_model.pkl"
+  xgboost_model: "models/xgboost_model.pkl"
+  lightgbm_model: "models/lightgbm_model.pkl"
+  metrics_summary: "models/metrics_summary.json"
+
+# Output paths
+output:
+  predictions: "test_out.csv"
+  logs_dir: "logs"
+
+# Preprocessing configuration
+preprocessing:
+  val_split: 0.15
+  random_state: 42
+  download_images: true
+  max_workers: 10
+  image_timeout: 10
+  lower_percentile: 0.01
+  upper_percentile: 0.99
+
+# Feature extraction configuration
+feature_extraction:
+  text_model: "sentence-transformers/all-MiniLM-L6-v2"
+  image_model: "efficientnet_b0"
+  batch_size: 32
+  device: "cuda"  # or "cpu"
+  text_max_length: 512
+
+# Model training configuration
+training:
+  # XGBoost parameters
+  xgboost:
+    n_estimators: 500
+    max_depth: 8
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 3
+    gamma: 0.1
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    early_stopping_rounds: 50
+  
+  # LightGBM parameters
+  lightgbm:
+    n_estimators: 500
+    max_depth: 8
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_samples: 20
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    early_stopping_rounds: 50
+  
+  # Random Forest parameters
+  random_forest:
+    n_estimators: 200
+    max_depth: 15
+    min_samples_split: 5
+    min_samples_leaf: 2
+  
+  # Gradient Boosting parameters
+  gradient_boosting:
+    n_estimators: 300
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    min_samples_split: 5
+
+# Ensemble configuration
+ensemble:
+  enabled: true
+  models: ["xgboost", "lightgbm"]
+  weights: [0.4, 0.6]  # Must sum to 1.0
+
+# Evaluation configuration
+evaluation:
+  metrics: ["smape", "mae", "rmse", "r2"]
+  cross_validation:
+    enabled: false
+    n_folds: 5
+    stratified: true
+
+# Logging configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  save_to_file: true
+  log_file: "logs/pipeline.log"
+
+# Performance optimization
+performance:
+  use_gpu: true
+  num_workers: 4
+  prefetch_factor: 2
+  pin_memory: true
+  cache_features: true
+
+# Reproducibility
+reproducibility:
+  seed: 42
+  deterministic: true
